@@ -205,7 +205,7 @@ def test_waits_until_destination_zone_has_capacity() -> None:
     )
 
 
-def test_restricted_move_waits_for_both_connection_turns() -> None:
+def test_restricted_move_waits_only_for_departure_turn() -> None:
     restricted = make_hub("restricted", ZoneType.RESTRICTED)
     map = make_map(
         [restricted],
@@ -226,7 +226,6 @@ def test_restricted_move_waits_for_both_connection_turns() -> None:
         "goal",
     )
     assert schedule.get_route(2) == (
-        "start",
         "start",
         "start",
         Transit("start", restricted.name),

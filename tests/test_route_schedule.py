@@ -95,7 +95,7 @@ def test_reservations_respect_zone_and_connection_capacity() -> None:
     assert not schedule.can_use_connection(0, connection)
 
 
-def test_transit_reserves_connection_for_two_turns() -> None:
+def test_transit_reserves_connection_only_on_departure_turn() -> None:
     schedule = RouteSchedule()
     origin = make_zone("origin")
     destination = make_zone("destination")
@@ -118,7 +118,7 @@ def test_transit_reserves_connection_for_two_turns() -> None:
     assert schedule.can_enter_zone(1, destination)
     assert not schedule.can_enter_zone(2, destination)
     assert not schedule.can_use_connection(0, connection)
-    assert not schedule.can_use_connection(1, connection)
+    assert schedule.can_use_connection(1, connection)
     assert schedule.can_use_connection(2, connection)
 
 

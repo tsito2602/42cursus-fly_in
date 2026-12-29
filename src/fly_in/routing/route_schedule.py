@@ -111,7 +111,7 @@ class RouteSchedule:
         """Return the connection used between two route locations."""
 
         if isinstance(current, Transit):
-            return current.origin, current.destination
+            return None
 
         if isinstance(next, Transit):
             return next.origin, next.destination

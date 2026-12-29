@@ -141,10 +141,7 @@ class RoutePlanner:
                 destination_name
             )
 
-            if not all(
-                self._schedule.can_use_connection(turn, connection)
-                for turn in range(current.turn, arrival_turn)
-            ):
+            if not self._schedule.can_use_connection(current.turn, connection):
                 continue
 
             if not self._schedule.can_enter_zone(arrival_turn, destination):
