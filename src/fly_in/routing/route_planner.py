@@ -194,7 +194,7 @@ class RoutePlanner:
                 ):
                     continue
 
-                new_turns = turns + self._movement_turns(neighbor_zone_name)
+                new_turns = turns + self._movement_turns(current_zone_name)
                 known_turns = min_turns.get(neighbor_zone_name)
                 if known_turns is not None and known_turns <= new_turns:
                     continue
