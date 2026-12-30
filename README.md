@@ -344,6 +344,14 @@ flowchart TD
 - **GUI の見やすさの工夫**：マップ座標の縦横比を保ったままリサイズ対応。同じゾーンに 2〜6 機いるときは正多角形に並べ、7 機以上は人数バッジにまとめて重なりを防ぐ。ゾーン名などはホバー時のツールチップで確認できる。
 - **Flet を選んだ理由**：`ft.Animation` による滑らかな補間アニメーションやスライダー・リサイズ対応が標準で揃っており、`tkinter` のような自前の再描画ループが不要なため。
 
+| 視覚要素 | 意味 |
+| --- | --- |
+| 塗りつぶし色 / 枠線色 | ゾーンの `color=`（または `rainbow` グラデーション） / ゾーン種別 |
+| 破線の枠 | `restricted` または `blocked` ゾーン |
+| 大きい円 + バッジ | `START` / `GOAL` ハブ |
+| 線の太さ | コネクションの `max_link_capacity` |
+| 白い点 / 数字つき点 | ドローン 1 機 / 7 機以上の集合表示 |
+
 | 操作 | 動作 |
 | --- | --- |
 | `→` / `←` | 1 ターン進む / 戻る |
@@ -369,9 +377,41 @@ Challenger マップ（25 機）を含む提供マップ全 10 件すべてで�
 | Hard — Ultimate challenge | 15 | 26 | 26 | 最適 |
 | Challenger — The Impossible Dream | 25 | **43** | **43** | **最適** |
 
-### テスト・AI の利用
+### ディレクトリ構成
 
-- **品質検証**：`pytest` 全 289 件、`flake8`、`mypy --strict` をすべて通過。
-- **AI の利用**：課題要件の整理、アルゴリズムやエッジケースの議論、GUI のリファクタリング確認、テストケース案・ドキュメント作成の補助に利用した。生成物はすべてテスト・lint・提供マップで検証しており、提出コードの理解・説明・保守の責任は作者にある。
+```text
+src/fly_in/
+├── main.py                 # CLI エントリポイント
+├── models/                 # Pydantic モデル（Map, Zone, Connection）
+├── parsing/                # 1行パーサーと MapBuilder
+├── routing/
+│   ├── route_planner.py    # Space-Time A* と逆向き距離表
+│   └── route_schedule.py   # 確定経路と容量予約台帳
+└── rendering/
+    ├── terminal.py         # 必須形式のターミナル出力（カラー対応）
+    └── gui/                # Flet ビジュアライザ（timeline, layout, board）
+```
+
+`pytest` 全 **289 件**、`flake8`、`mypy --strict` をすべて通過している。
+
+### 参考資料
+
+- Python 公式ドキュメント：[argparse](https://docs.python.org/3/library/argparse.html)、[heapq](https://docs.python.org/3/library/heapq.html)、[dataclasses](https://docs.python.org/3/library/dataclasses.html)
+- [Pydantic](https://pydantic.dev/docs/validation/latest/get-started/) / [Flet](https://flet.dev/docs)
+- [A* Search Algorithm — Wikipedia](https://en.wikipedia.org/wiki/A*_search_algorithm)
+- [Cooperative Pathfinding — David Silver](https://cw.fel.cvut.cz/b211/_media/courses/b3m33mkr/coop-path-aiwisdom.pdf)
+
+#### AI の利用
+
+| 対象 | AI の利用内容 |
+| --- | --- |
+| 課題の読解 | 要件や採点ルールの整理 |
+| `routing/` | Space-Time A* と予約設計の議論、実装レビュー |
+| `parsing/`, `models/` | 不正入力やエッジケースの洗い出し |
+| `rendering/gui/` | Flet ビジュアライザの可読性レビューとリファクタリング |
+| `tests/` | エッジケースに基づくテストケース作成 |
+| `Makefile`, docstring, `README.md` | ドキュメントの下書きと推敲 |
+
+生成物はすべて 289 件のテスト、`flake8`、`mypy --strict`、提供マップ全件で検証している。提出コードすべての理解・説明・保守の責任は作者にある。
 
 </details>
