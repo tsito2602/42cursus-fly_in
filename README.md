@@ -144,7 +144,9 @@ flowchart TD
 
 ## Visualizer
 
-Fly-in provides visual feedback in both the terminal and an optional **Flet** GUI (`--gui`). Terminal output colors each destination zone name (including both endpoints of a `Transit` link and per-character `rainbow` gradients) using ANSI 24-bit RGB codes while keeping the exact turn-by-turn format required by the subject. Launching `--gui` replays the same schedule graphically—revealing parallel route splits, bottlenecks, waiting turns, and `Transit` states at a glance.
+The mandatory visual representation requirement is fulfilled by the **colored terminal output** (`rendering/terminal.py`), which colors each destination zone name (including both endpoints of a `Transit` link and per-character `rainbow` gradients) using ANSI 24-bit RGB codes while keeping the exact turn-by-turn format required by the subject.
+
+> **Note on the GUI (`--gui`):** The optional **Flet** GUI was vibe-coded with AI solely as a helper to make peer review and schedule inspection easier to follow, and is **not intended to be graded**. Launching `--gui` replays the same schedule graphically—revealing parallel route splits, bottlenecks, waiting turns, and `Transit` states at a glance.
 
 - **Faithful geometry:** Zones keep their map coordinates with preserved aspect ratio and adapt smoothly to window resizing.
 - **Readable layout:** 2–6 drones on the same zone arrange in a regular polygon; 7+ collapse into a numbered crowd badge so crowded hubs stay clean. Hover tooltips show full zone, connection, and drone details without cluttering the map with labels.
@@ -214,11 +216,11 @@ Verified with **289 pytest tests**, `flake8`, and `mypy --strict`.
 | Subject reading | Clarifying requirements and scoring rules |
 | `routing/` | Discussing Space-Time A* and reservation design, then reviewing the code |
 | `parsing/`, `models/` | Brainstorming malformed inputs and edge cases |
-| `rendering/gui/` | Reviewing and refactoring the Flet visualizer for readability |
+| `rendering/gui/` | Vibe-coded with AI as a review/inspection helper (out of grading scope; mandatory visualization is in `terminal.py`) |
 | `tests/` | Generating test cases from edge cases |
 | `Makefile`, docstrings, `README.md` | Drafting and refining documentation |
 
-All output was verified against the subject using the 289-test suite, `flake8`, `mypy --strict`, and all provided maps. The author takes full responsibility for understanding, explaining, and maintaining every line of submitted code.
+All output was verified against the subject using the 289-test suite, `flake8`, `mypy --strict`, and all provided maps. The author takes full responsibility for understanding, explaining, and maintaining all graded code.
 
 ---
 
@@ -340,7 +342,8 @@ flowchart TD
 
 ### 視覚表現（ターミナルカラー / GUI）
 
-- **ターミナルカラー出力**：各ゾーンの `color=` メタデータを ANSI 24bit カラーで標準出力に反映する（`Transit` 中は両端のゾーンをそれぞれの色で着色、`rainbow` は 1 文字ずつ虹色で表示）。
+- **ターミナルカラー出力（必須要件の実装）**：各ゾーンの `color=` メタデータを ANSI 24bit カラーで標準出力に反映する（`Transit` 中は両端のゾーンをそれぞれの色で着色、`rainbow` は 1 文字ずつ虹色で表示）。
+- **任意の Flet GUI（`--gui`・採点対象外）**：レビューや動作確認を見やすくするための補助ツールとして AI（バイブコーディング）で作成したものであり、**採点対象外**とする。
 - **GUI の見やすさの工夫**：マップ座標の縦横比を保ったままリサイズ対応。同じゾーンに 2〜6 機いるときは正多角形に並べ、7 機以上は人数バッジにまとめて重なりを防ぐ。ゾーン名などはホバー時のツールチップで確認できる。
 - **Flet を選んだ理由**：`ft.Animation` による滑らかな補間アニメーションやスライダー・リサイズ対応が標準で揃っており、`tkinter` のような自前の再描画ループが不要なため。
 
@@ -408,10 +411,10 @@ src/fly_in/
 | 課題の読解 | 要件や採点ルールの整理 |
 | `routing/` | Space-Time A* と予約設計の議論、実装レビュー |
 | `parsing/`, `models/` | 不正入力やエッジケースの洗い出し |
-| `rendering/gui/` | Flet ビジュアライザの可読性レビューとリファクタリング |
+| `rendering/gui/` | レビュー・確認を見やすくするための補助ツールとしてバイブコーディングで作成（採点対象外。必須の視覚表現は `terminal.py` で実装） |
 | `tests/` | エッジケースに基づくテストケース作成 |
 | `Makefile`, docstring, `README.md` | ドキュメントの下書きと推敲 |
 
-生成物はすべて 289 件のテスト、`flake8`、`mypy --strict`、提供マップ全件で検証している。提出コードすべての理解・説明・保守の責任は作者にある。
+生成物はすべて 289 件のテスト、`flake8`、`mypy --strict`、提供マップ全件で検証している。採点対象コードすべての理解・説明・保守の責任は作者にある。
 
 </details>
