@@ -227,7 +227,7 @@ All output was verified against the subject using the 289-test suite, `flake8`, 
 ## Japanese
 
 <details>
-<summary><strong>日本語版を開く</strong></summary>
+<summary><strong>open</strong></summary>
 
 ### 概要
 
