@@ -119,23 +119,29 @@ Plain shortest-path search only tracks *where* a drone is, which breaks when a z
 
 ```mermaid
 flowchart TD
-    A["Precompute min<br/>turns to end"] --> B
+    START(["Start"]) --> PRE["1. Backward Dijkstra (once)<br/>Build min_turns_to_goal (h)<br/>for all reachable zones"]
+    PRE --> INIT["2. Plan next drone<br/>candidates = [(turn 0, start)]"]
 
-    subgraph OUTER["Plan one drone at a time"]
-        B["Start with<br/>(turn 0, start)"] --> C["Pick lowest<br/>turn + estimate"]
-        C -->|"reached end"| F["Rebuild route<br/>& reserve slots"]
-        C -->|"not at end"| D["Try neighbor<br/>moves or wait"]
-        D --> E["Check zone &<br/>link capacity"]
-        E -->|"free"| G["Add next state<br/>to candidates"]
-        G --> C
-        F -->|"next drone"| B
+    subgraph ASTAR["Space-Time A* (single drone)"]
+        INIT --> EMPTY{"candidates<br/>empty?"}
+        EMPTY -->|"No"| PICK["Pick lowest f = turn + h<br/>(tie-break: priority zone)"]
+        PICK --> GOAL{"Reached<br/>end?"}
+        GOAL -->|"No"| EXPAND["Expand neighbor moves & 1-turn wait<br/>(keep only free slots)"]
+        EXPAND --> EMPTY
     end
 
-    C -->|"no candidates"| NG(["No valid route"])
-    F -->|"all done"| OK(["Schedule ready"])
-    TAB[("RouteSchedule<br/>zone & link usage")]
-    E -.->|"read"| TAB
-    F -.->|"write +1"| TAB
+    EMPTY -->|"Yes"| NG(["No valid route"])
+    GOAL -->|"Yes"| SAVE["3. Rebuild route (insert Transit for restricted)<br/>Reserve used zones & links (+1)"]
+    SAVE --> DONE{"All drones<br/>planned?"}
+    DONE -->|"No (next drone)"| INIT
+    DONE -->|"Yes"| OK(["Schedule ready"])
+
+    HTAB[("Distance table h<br/>min_turns_to_goal")]
+    RTAB[("Reservations<br/>RouteSchedule")]
+    PRE -.->|"write once"| HTAB
+    HTAB -.->|"read h"| PICK
+    RTAB -.->|"check capacity"| EXPAND
+    SAVE -.->|"reserve +1"| RTAB
 ```
 
 1. **Time in the search state:** Each node is `(turn, zone_name)` (`_SearchState`). Waiting in place is modeled as a normal 1-turn transition to `(turn + 1, same_zone)`, so the search naturally compares waiting against taking a detour.
@@ -299,23 +305,29 @@ D2-goal
 
 ```mermaid
 flowchart TD
-    A["各駅のゴールまで<br/>最短ターンを計算"] --> B
+    START(["開始"]) --> PRE["① 逆向きダイクストラ（最初に1回）<br/>全ゾーンから end までの<br/>最短ターン表 h を作成"]
+    PRE --> INIT["② 次のドローンを計画開始<br/>候補 = [(turn 0, start)]"]
 
-    subgraph OUTER["ドローンを1機ずつ計画"]
-        B["start・ターン0を<br/>候補リストへ追加"] --> C["見込みターン最小の<br/>(ターン, 駅)を取得"]
-        C -->|"endに到着"| F["経路を復元して<br/>予約表に書き込む"]
-        C -->|"まだ途中"| D["隣の駅への移動と<br/>1ターン待機を試す"]
-        D --> E["予約表で駅と橋の<br/>空きを確認する"]
-        E -->|"空きあり"| G["次の(ターン, 駅)を<br/>候補リストへ追加"]
-        G --> C
-        F -->|"次の機体へ"| B
+    subgraph ASTAR["Space-Time A*（1機分の探索）"]
+        INIT --> EMPTY{"候補が空?"}
+        EMPTY -->|"いいえ"| PICK["f = turn + h が最小の<br/>(turn, zone) を取り出す<br/>※同点は priority 優先"]
+        PICK --> GOAL{"end に到着?"}
+        GOAL -->|"いいえ"| EXPAND["隣接移動・1ターン待機を展開<br/>（予約表で空きのある候補のみ追加）"]
+        EXPAND --> EMPTY
     end
 
-    C -->|"候補が空"| NG(["経路なし"])
-    F -->|"全機完了"| OK(["スケジュール完成"])
-    TAB[("予約表<br/>(駅・橋の使用数)")]
-    E -.->|"空き照会"| TAB
-    F -.->|"予約を+1"| TAB
+    EMPTY -->|"はい"| NG(["経路なし"])
+    GOAL -->|"はい"| SAVE["③ 経路を復元（restricted は Transit 挿入）<br/>使用したゾーン・リンクを予約表へ +1"]
+    SAVE --> DONE{"全ドローン完了?"}
+    DONE -->|"いいえ（次の機体へ）"| INIT
+    DONE -->|"はい"| OK(["スケジュール完成"])
+
+    HTAB[("距離表 h<br/>min_turns_to_goal")]
+    RTAB[("予約表<br/>RouteSchedule")]
+    PRE -.->|"1回だけ作成"| HTAB
+    HTAB -.->|"f = turn + h で参照"| PICK
+    RTAB -.->|"空き照会"| EXPAND
+    SAVE -.->|"予約 +1"| RTAB
 ```
 
 1. **探索状態に時間を入れる**：ノードを `(turn, zone_name)` とし、「その場で 1 ターン待つ」も移動と同じ選択肢として比べる。
