@@ -8,7 +8,7 @@ from fly_in.rendering.gui.app import render_app
 from fly_in.routing import RoutePlanner
 
 
-def get_args() -> tuple[str, str | None]:
+def get_args() -> tuple[str, bool | None]:
     """Read the map file path from the command-line arguments."""
 
     parser = ArgumentParser(
