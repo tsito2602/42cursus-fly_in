@@ -3,6 +3,7 @@
 from typing import TypeAlias
 
 from fly_in.models import Zone, ZoneRole, ZoneType
+from ..terminal import RGB_COLORS as RGB_COLORS
 
 CANVAS_WIDTH = 1200
 CANVAS_HEIGHT = 700
@@ -59,25 +60,6 @@ RAINBOW_COLORS = (
 )
 
 RGB: TypeAlias = tuple[int, int, int]
-
-RGB_COLORS: dict[str, RGB] = {
-    "black": (0, 0, 0),
-    "blue": (0, 0, 255),
-    "brown": (165, 42, 42),
-    "crimson": (220, 20, 60),
-    "cyan": (0, 255, 255),
-    "darkred": (139, 0, 0),
-    "gold": (255, 215, 0),
-    "green": (0, 128, 0),
-    "lime": (0, 255, 0),
-    "magenta": (255, 0, 255),
-    "maroon": (128, 0, 0),
-    "orange": (255, 165, 0),
-    "purple": (128, 0, 128),
-    "red": (255, 0, 0),
-    "violet": (238, 130, 238),
-    "yellow": (255, 255, 0),
-}
 
 
 def to_hex(rgb: RGB) -> str:

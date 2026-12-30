@@ -40,7 +40,7 @@ def main() -> None:
             print("No valid route from start to end.")
             return
 
-        render_schedule(route_schedule)
+        render_schedule(route_schedule, map)
 
         if gui:
             render_app(map, route_schedule)
