@@ -1,5 +1,6 @@
 """Provide the Fly-in command-line entry point."""
 
+import sys
 from argparse import ArgumentParser
 
 from fly_in.parsing import MapParser, ParsingError
@@ -46,15 +47,16 @@ def main() -> None:
         route_schedule = RoutePlanner(map).plan_routes()
 
         if route_schedule is None:
-            print("No valid route from start to end.")
-            return
+            print("No valid route from start to end.", file=sys.stderr)
+            sys.exit(1)
 
         render_schedule(map, route_schedule)
 
         if gui:
             render_app(map, route_schedule)
     except ParsingError as error:
-        print(error)
+        print(error, file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":
