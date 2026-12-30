@@ -45,7 +45,7 @@ def test_renders_movements_by_turn(
     schedule.add_route(1, ("start", "hub", "goal"))
     schedule.add_route(2, ("start", "start", "hub", "goal"))
 
-    render_schedule(schedule, make_map())
+    render_schedule(make_map(), schedule)
 
     assert capsys.readouterr().out == (
         "D1-hub\n"
@@ -63,7 +63,7 @@ def test_renders_transit_as_a_connection(
         ("start", Transit("start", "restricted"), "restricted", "goal"),
     )
 
-    render_schedule(schedule, make_map())
+    render_schedule(make_map(), schedule)
 
     assert capsys.readouterr().out == (
         "D1-start-restricted\n"
@@ -78,7 +78,7 @@ def test_the_initial_placement_is_not_printed(
     schedule = RouteSchedule()
     schedule.add_route(1, ("start", "goal"))
 
-    render_schedule(schedule, make_map())
+    render_schedule(make_map(), schedule)
 
     assert capsys.readouterr().out == "D1-goal\n"
 
@@ -90,7 +90,7 @@ def test_a_waiting_drone_is_omitted_from_its_turn(
     schedule.add_route(1, ("start", "start", "goal"))
     schedule.add_route(2, ("start", "goal"))
 
-    render_schedule(schedule, make_map())
+    render_schedule(make_map(), schedule)
 
     assert capsys.readouterr().out == (
         "D2-goal\n"
@@ -105,7 +105,7 @@ def test_a_delivered_drone_is_no_longer_tracked(
     schedule.add_route(1, ("start", "goal"))
     schedule.add_route(2, ("start", "hub", "goal"))
 
-    render_schedule(schedule, make_map())
+    render_schedule(make_map(), schedule)
 
     assert capsys.readouterr().out == (
         "D1-goal D2-hub\n"
@@ -121,7 +121,7 @@ def test_drones_are_listed_in_ascending_id_order(
     schedule.add_route(1, ("start", "goal"))
     schedule.add_route(2, ("start", "goal"))
 
-    render_schedule(schedule, make_map())
+    render_schedule(make_map(), schedule)
 
     assert capsys.readouterr().out == "D1-goal D2-goal D3-goal\n"
 
@@ -132,7 +132,7 @@ def test_no_output_is_produced_without_any_movement(
     schedule = RouteSchedule()
     schedule.add_route(1, ("start",))
 
-    render_schedule(schedule, make_map())
+    render_schedule(make_map(), schedule)
 
     assert "D" not in capsys.readouterr().out
 
@@ -143,7 +143,7 @@ def test_a_colored_zone_is_wrapped_in_ansi_codes(
     schedule = RouteSchedule()
     schedule.add_route(1, ("start", "goal"))
 
-    render_schedule(schedule, make_map({"goal": "red"}))
+    render_schedule(make_map({"goal": "red"}), schedule)
 
     assert capsys.readouterr().out == (
         f"D1-{ansi((255, 0, 0))}goal{RESET}\n"
@@ -156,7 +156,7 @@ def test_an_unknown_color_is_printed_without_ansi_codes(
     schedule = RouteSchedule()
     schedule.add_route(1, ("start", "goal"))
 
-    render_schedule(schedule, make_map({"goal": "not-a-color"}))
+    render_schedule(make_map({"goal": "not-a-color"}), schedule)
 
     assert capsys.readouterr().out == "D1-goal\n"
 
@@ -171,8 +171,8 @@ def test_transit_endpoints_use_their_own_colors(
     )
 
     render_schedule(
-        schedule,
         make_map({"start": "green", "restricted": "blue"}),
+        schedule,
     )
 
     green = f"{ansi((0, 128, 0))}start{RESET}"
@@ -189,7 +189,7 @@ def test_a_rainbow_zone_colors_each_character(
     schedule = RouteSchedule()
     schedule.add_route(1, ("start", "hub"))
 
-    render_schedule(schedule, make_map({"hub": "rainbow"}))
+    render_schedule(make_map({"hub": "rainbow"}), schedule)
 
     expected = (
         f"{ansi((255, 0, 0))}h"

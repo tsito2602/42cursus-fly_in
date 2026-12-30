@@ -35,7 +35,7 @@ FG_RGB = "\033[38;2;"
 RESET = "\033[0m"
 
 
-def render_schedule(schedule: RouteSchedule, map: Map) -> None:
+def render_schedule(map: Map, schedule: RouteSchedule) -> None:
     """Print all drone movements grouped by simulation turn."""
 
     lines: list[str] = []
