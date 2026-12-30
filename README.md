@@ -94,8 +94,17 @@ D2-goal
 
 Each line corresponds to one turn and lists only drones that moved (waiting or already-delivered drones are omitted). A drone crossing into a `restricted` zone is printed with both endpoints of the connection (`D1-origin-destination`).
 
-<details>
-<summary>Map metadata &amp; zone types reference</summary>
+### Map Elements & Zone Types
+
+- **Zone roles:** `start_hub` (origin, unlimited capacity), `end_hub` (destination, unlimited capacity), and `hub` (intermediate zone, default capacity `1`).
+- **Connections:** Bidirectional links between two zones with shared capacity (`max_link_capacity`, default `1`).
+
+| Zone type | Entry cost | Behavior |
+| --- | ---: | --- |
+| `normal` | 1 turn | Standard zone (default) |
+| `priority` | 1 turn | Preferred when candidate scores tie |
+| `restricted` | 2 turns | 1 turn in transit on the link, then arrives (link is freed on arrival turn) |
+| `blocked` | — | Impassable (never entered) |
 
 | Target | Metadata | Default |
 | --- | --- | --- |
@@ -103,15 +112,6 @@ Each line corresponds to one turn and lists only drones that moved (waiting or a
 | Zone | `color=<single-word color>` | none |
 | Hub | `max_drones=<positive int>` | `1` (`start`/`end` are unlimited) |
 | Connection | `max_link_capacity=<positive int>` | `1` |
-
-| Zone type | Entry cost | Rule |
-| --- | ---: | --- |
-| `normal` | 1 turn | Standard zone |
-| `priority` | 1 turn | Preferred on ties |
-| `restricted` | 2 turns | 1 turn in transit on the link, then arrives |
-| `blocked` | — | Impassable |
-
-</details>
 
 ## Algorithm
 
@@ -290,6 +290,25 @@ D2-goal
 
 1 行が 1 ターンを表し、そのターンに動いたドローンだけを出力する（待機中や到着済みは省略）。`restricted` へ移動中の 1 ターンは、リンクの両端を使って `D1-origin-destination` の形式で出力される。
 
+#### マップの構成要素とゾーンの種類
+
+- **ゾーンの役割**：`start_hub`（出発地点・容量無制限）、`end_hub`（到着地点・容量無制限）、`hub`（中継地点・既定容量 `1`）。
+- **コネクション**：2 つのゾーンを結ぶ双方向リンク。両方向で同じ定員（`max_link_capacity`、既定 `1`）を共有する。
+
+| ゾーン種別 (`zone=`) | 進入コスト | 振る舞い |
+| --- | ---: | --- |
+| `normal` | 1 ターン | 通常のゾーン（既定） |
+| `priority` | 1 ターン | 評価値が同点のとき優先して選ばれる |
+| `restricted` | 2 ターン | 1 ターン目はリンク上（移動中）、2 ターン目に到着（到着ターンにリンク解放） |
+| `blocked` | — | 進入不可（通行止め） |
+
+| 対象 | メタデータ | 既定値 |
+| --- | --- | --- |
+| ゾーン | `zone=normal\|priority\|restricted\|blocked` | `normal` |
+| ゾーン | `color=<色名>` | なし |
+| ハブ | `max_drones=<正の整数>` | `1`（`start`/`end` は無制限） |
+| コネクション | `max_link_capacity=<正の整数>` | `1` |
+
 ### アルゴリズムの仕組み
 
 通常の最短経路探索は「どのゾーンにいるか」しか見ないため、「ターン 3 は満員だがターン 4 なら空く」という状況を扱えない。そこで、次の流れと 4 つの仕組みで解いている。
@@ -332,9 +351,25 @@ flowchart TD
 | 速度ボタン | `1x` → `2x` → `4x` → `0.5x` 切替 |
 | スライダー | 任意のターンへ移動 |
 
-### 性能・テスト・AI の利用
+### 性能（提供マップの実行結果）
 
-- **性能**：Challenger マップ（25 機・**43 ターン**）を含む提供マップ全 10 件すべてで、v3.1 の最適ターン（Optimum）を達成（詳細は英語版の表を参照）。
+Challenger マップ（25 機）を含む提供マップ全 10 件すべてで、v3.1 の最適ターン数（Optimum）を達成した。
+
+| マップ | ドローン数 | 実行結果（ターン） | 最適ターン (Optimum) | 判定 |
+| --- | ---: | ---: | ---: | :---: |
+| Easy — Linear path | 2 | 4 | 4 | 最適 |
+| Easy — Simple fork | 4 | 4 | 4 | 最適 |
+| Easy — Basic capacity | 4 | 4 | 4 | 最適 |
+| Medium — Dead end trap | 5 | 8 | 8 | 最適 |
+| Medium — Circular loop | 6 | 10 | 10 | 最適 |
+| Medium — Priority puzzle | 5 | 6 | 6 | 最適 |
+| Hard — Maze nightmare | 8 | 13 | 13 | 最適 |
+| Hard — Capacity hell | 12 | 16 | 16 | 最適 |
+| Hard — Ultimate challenge | 15 | 26 | 26 | 最適 |
+| Challenger — The Impossible Dream | 25 | **43** | **43** | **最適** |
+
+### テスト・AI の利用
+
 - **品質検証**：`pytest` 全 285 件、`flake8`、`mypy --strict` をすべて通過。
 - **AI の利用**：課題要件の整理、アルゴリズムやエッジケースの議論、GUI のリファクタリング確認、テストケース案・ドキュメント作成の補助に利用した。生成物はすべてテスト・lint・提供マップで検証しており、提出コードの理解・説明・保守の責任は作者にある。
 
