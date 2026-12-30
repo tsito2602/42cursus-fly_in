@@ -119,28 +119,28 @@ Plain shortest-path search only tracks *where* a drone is, which breaks when a z
 
 ```mermaid
 flowchart TD
-    START(["Start"]) --> PRE["1. Backward Dijkstra (once)<br/>Build min_turns_to_goal (h)<br/>for all reachable zones"]
-    PRE --> INIT["2. Plan next drone<br/>candidates = [(turn 0, start)]"]
+    START(["Start"]) --> PRE["1. Backward<br/>Dijkstra (once)<br/>Build table h<br/>for all zones"]
+    PRE --> INIT["2. Next drone<br/>candidates =<br/>[(0, start)]"]
 
-    subgraph ASTAR["Space-Time A* (single drone)"]
-        INIT --> EMPTY{"candidates<br/>empty?"}
-        EMPTY -->|"No"| PICK["Pick lowest f = turn + h<br/>(tie-break: priority zone)"]
-        PICK --> GOAL{"Reached<br/>end?"}
-        GOAL -->|"No"| EXPAND["Expand neighbor moves & 1-turn wait<br/>(keep only free slots)"]
+    subgraph ASTAR["Space-Time A*"]
+        INIT --> EMPTY{"Empty?"}
+        EMPTY -->|"No"| PICK["Pick min f = t+h<br/>(tie: priority)"]
+        PICK --> GOAL{"At end?"}
+        GOAL -->|"No"| EXPAND["Expand neighbors<br/>& 1-turn wait<br/>(free slots)"]
         EXPAND --> EMPTY
     end
 
     EMPTY -->|"Yes"| NG(["No valid route"])
-    GOAL -->|"Yes"| SAVE["3. Rebuild route (insert Transit for restricted)<br/>Reserve used zones & links (+1)"]
-    SAVE --> DONE{"All drones<br/>planned?"}
-    DONE -->|"No (next drone)"| INIT
+    GOAL -->|"Yes"| SAVE["3. Rebuild route<br/>(+Transit)<br/>Reserve slots +1"]
+    SAVE --> DONE{"All done?"}
+    DONE -->|"No"| INIT
     DONE -->|"Yes"| OK(["Schedule ready"])
 
-    HTAB[("Distance table h<br/>min_turns_to_goal")]
+    HTAB[("Distance table h<br/>min turns to end")]
     RTAB[("Reservations<br/>RouteSchedule")]
     PRE -.->|"write once"| HTAB
     HTAB -.->|"read h"| PICK
-    RTAB -.->|"check capacity"| EXPAND
+    RTAB -.->|"check slots"| EXPAND
     SAVE -.->|"reserve +1"| RTAB
 ```
 
@@ -305,27 +305,27 @@ D2-goal
 
 ```mermaid
 flowchart TD
-    START(["開始"]) --> PRE["① 逆向きダイクストラ（最初に1回）<br/>全ゾーンから end までの<br/>最短ターン表 h を作成"]
-    PRE --> INIT["② 次のドローンを計画開始<br/>候補 = [(turn 0, start)]"]
+    START(["開始"]) --> PRE["① 逆向き探索<br/>（最初に1回）<br/>各駅から end の<br/>最短表 h を作成"]
+    PRE --> INIT["② 次の機体を開始<br/>候補 =<br/>[(0, start)]"]
 
-    subgraph ASTAR["Space-Time A*（1機分の探索）"]
+    subgraph ASTAR["Space-Time A*"]
         INIT --> EMPTY{"候補が空?"}
-        EMPTY -->|"いいえ"| PICK["f = turn + h が最小の<br/>(turn, zone) を取り出す<br/>※同点は priority 優先"]
+        EMPTY -->|"いいえ"| PICK["f = t + h 最小<br/>(t, zone) を取得<br/>※priority 優先"]
         PICK --> GOAL{"end に到着?"}
-        GOAL -->|"いいえ"| EXPAND["隣接移動・1ターン待機を展開<br/>（予約表で空きのある候補のみ追加）"]
+        GOAL -->|"いいえ"| EXPAND["隣接移動・待機を<br/>展開する<br/>（空き枠のみ）"]
         EXPAND --> EMPTY
     end
 
     EMPTY -->|"はい"| NG(["経路なし"])
-    GOAL -->|"はい"| SAVE["③ 経路を復元（restricted は Transit 挿入）<br/>使用したゾーン・リンクを予約表へ +1"]
-    SAVE --> DONE{"全ドローン完了?"}
-    DONE -->|"いいえ（次の機体へ）"| INIT
+    GOAL -->|"はい"| SAVE["③ 経路を復元<br/>(Transit 挿入)<br/>予約表に +1"]
+    SAVE --> DONE{"全機完了?"}
+    DONE -->|"いいえ"| INIT
     DONE -->|"はい"| OK(["スケジュール完成"])
 
-    HTAB[("距離表 h<br/>min_turns_to_goal")]
+    HTAB[("距離表 h<br/>ゴール最短ターン")]
     RTAB[("予約表<br/>RouteSchedule")]
     PRE -.->|"1回だけ作成"| HTAB
-    HTAB -.->|"f = turn + h で参照"| PICK
+    HTAB -.->|"f = t + h 参照"| PICK
     RTAB -.->|"空き照会"| EXPAND
     SAVE -.->|"予約 +1"| RTAB
 ```
