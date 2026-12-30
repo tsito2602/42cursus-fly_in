@@ -119,28 +119,28 @@ Plain shortest-path search only tracks *where* a drone is, which breaks when a z
 
 ```mermaid
 flowchart TD
-    START(["Start"]) --> PRE["1. Backward<br/>Dijkstra (once)<br/>Build table h<br/>for all zones"]
+    START(["Start"]) --> PRE["1. Backward<br/>Dijkstra<br/>Build table h<br/>for all zones"]
     PRE --> INIT["2. Next drone<br/>candidates =<br/>[(0, start)]"]
 
     subgraph ASTAR["Space-Time A*"]
         INIT --> EMPTY{"Empty?"}
-        EMPTY -->|"No"| PICK["Pick min f = t+h<br/>(tie: priority)"]
+        EMPTY -->|"No"| PICK["Pick min t+h<br/>(tie:priority)"]
         PICK --> GOAL{"At end?"}
-        GOAL -->|"No"| EXPAND["Expand neighbors<br/>& 1-turn wait<br/>(free slots)"]
+        GOAL -->|"No"| EXPAND["Expand moves<br/>& 1-turn wait<br/>(free slots)"]
         EXPAND --> EMPTY
     end
 
     EMPTY -->|"Yes"| NG(["No valid route"])
-    GOAL -->|"Yes"| SAVE["3. Rebuild route<br/>(+Transit)<br/>Reserve slots +1"]
+    GOAL -->|"Yes"| SAVE["3. Rebuild<br/>(+Transit)<br/>Reserve +1"]
     SAVE --> DONE{"All done?"}
     DONE -->|"No"| INIT
-    DONE -->|"Yes"| OK(["Schedule ready"])
+    DONE -->|"Yes"| OK(["Schedule done"])
 
-    HTAB[("Distance table h<br/>min turns to end")]
+    HTAB[("Distance h<br/>min to end")]
     RTAB[("Reservations<br/>RouteSchedule")]
     PRE -.->|"write once"| HTAB
-    HTAB -.->|"read h"| PICK
-    RTAB -.->|"check slots"| EXPAND
+    PICK -.->|"read h"| HTAB
+    EXPAND -.->|"check slots"| RTAB
     SAVE -.->|"reserve +1"| RTAB
 ```
 
@@ -305,28 +305,28 @@ D2-goal
 
 ```mermaid
 flowchart TD
-    START(["開始"]) --> PRE["① 逆向き探索<br/>（最初に1回）<br/>各駅から end の<br/>最短表 h を作成"]
-    PRE --> INIT["② 次の機体を開始<br/>候補 =<br/>[(0, start)]"]
+    START(["開始"]) --> PRE["① 逆向き探索<br/>（最初に1回）<br/>各駅からendの<br/>最短表hを作成"]
+    PRE --> INIT["② 次の機体<br/>候補を初期化<br/>[(0, start)]"]
 
     subgraph ASTAR["Space-Time A*"]
         INIT --> EMPTY{"候補が空?"}
-        EMPTY -->|"いいえ"| PICK["f = t + h 最小<br/>(t, zone) を取得<br/>※priority 優先"]
-        PICK --> GOAL{"end に到着?"}
-        GOAL -->|"いいえ"| EXPAND["隣接移動・待機を<br/>展開する<br/>（空き枠のみ）"]
+        EMPTY -->|"いいえ"| PICK["f = t+h 最小<br/>(t, zone)取得<br/>priority優先"]
+        PICK --> GOAL{"endに到着?"}
+        GOAL -->|"いいえ"| EXPAND["移動と待機を<br/>展開する<br/>(空き枠のみ)"]
         EXPAND --> EMPTY
     end
 
     EMPTY -->|"はい"| NG(["経路なし"])
-    GOAL -->|"はい"| SAVE["③ 経路を復元<br/>(Transit 挿入)<br/>予約表に +1"]
+    GOAL -->|"はい"| SAVE["③ 経路を復元<br/>(Transit挿入)<br/>予約表に +1"]
     SAVE --> DONE{"全機完了?"}
     DONE -->|"いいえ"| INIT
-    DONE -->|"はい"| OK(["スケジュール完成"])
+    DONE -->|"はい"| OK(["全経路完成"])
 
-    HTAB[("距離表 h<br/>ゴール最短ターン")]
+    HTAB[("距離表 h<br/>最短ターン表")]
     RTAB[("予約表<br/>RouteSchedule")]
     PRE -.->|"1回だけ作成"| HTAB
-    HTAB -.->|"f = t + h 参照"| PICK
-    RTAB -.->|"空き照会"| EXPAND
+    PICK -.->|"hを参照"| HTAB
+    EXPAND -.->|"空き照会"| RTAB
     SAVE -.->|"予約 +1"| RTAB
 ```
 
