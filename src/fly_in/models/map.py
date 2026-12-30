@@ -6,7 +6,15 @@ from .connection import Connection
 
 
 class Map(BaseModel):
-    """Represent the zones, connections, and fleet of one simulation."""
+    """Represent the zones, connections, and fleet of one simulation.
+
+    Attributes:
+        nb_drones: Number of drones to route from start to end.
+        zones: Zones keyed by their names.
+        connections: Connections between zones.
+        start: Name of the start zone.
+        end: Name of the end zone.
+    """
 
     nb_drones: int = Field(ge=1)
     zones: dict[str, Zone]
@@ -16,7 +24,14 @@ class Map(BaseModel):
 
     @model_validator(mode="after")
     def validate_references(self) -> "Map":
-        """Ensure the start and end names refer to defined zones."""
+        """Ensure the start and end names refer to defined zones.
+
+        Returns:
+            The validated map.
+
+        Raises:
+            ValueError: If the start or end zone is not defined.
+        """
 
         zone_names = set(self.zones)
 
@@ -30,7 +45,15 @@ class Map(BaseModel):
 
     @model_validator(mode="after")
     def validate_connections(self) -> "Map":
-        """Ensure connections reference known zones without duplicates."""
+        """Ensure connections reference known zones without duplicates.
+
+        Returns:
+            The validated map.
+
+        Raises:
+            ValueError: If a connection references an undefined zone or
+                duplicates another connection.
+        """
 
         zone_names = set(self.zones)
         seen: set[frozenset[str]] = set()

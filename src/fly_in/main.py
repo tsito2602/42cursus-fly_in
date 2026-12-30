@@ -9,7 +9,12 @@ from fly_in.routing import RoutePlanner
 
 
 def get_args() -> tuple[str, bool | None]:
-    """Read the map file path from the command-line arguments."""
+    """Parse the command-line arguments.
+
+    Returns:
+        A tuple of the map file path and the GUI flag, which is True
+        when ``--gui`` is given.
+    """
 
     parser = ArgumentParser(
         prog="fly-in", description="Drones are interesting"
@@ -27,7 +32,11 @@ def get_args() -> tuple[str, bool | None]:
 
 
 def main() -> None:
-    """Load a map, plan drone routes, and render the resulting schedule."""
+    """Load a map, plan drone routes, and render the resulting schedule.
+
+    Parsing errors and unreachable goals are reported on standard
+    output instead of being raised.
+    """
 
     file, gui = get_args()
     map_parser = MapParser(file)

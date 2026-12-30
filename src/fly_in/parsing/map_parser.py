@@ -24,7 +24,12 @@ class LineParsingError(ParsingError):
     """Report a map syntax error with its source line number."""
 
     def __init__(self, msg: str, line_number: int) -> None:
-        """Create an error containing the line number and failure message."""
+        """Create an error containing the line number and failure message.
+
+        Args:
+            msg: Description of the failure.
+            line_number: One-based number of the offending line.
+        """
 
         super().__init__(f"ParsingError: Line {line_number} - {msg}")
 
@@ -33,12 +38,24 @@ class MapParser:
     """Parse one map file into a validated map."""
 
     def __init__(self, file: str) -> None:
-        """Create a parser for the given map file path."""
+        """Create a parser for the given map file path.
+
+        Args:
+            file: Path to the map file.
+        """
 
         self._file = Path(file)
 
     def load(self) -> Map:
-        """Load, parse, and validate the configured map file."""
+        """Load, parse, and validate the configured map file.
+
+        Returns:
+            The validated map.
+
+        Raises:
+            ParsingError: If the file cannot be read or its contents do
+                not describe a valid map.
+        """
 
         try:
             with self._file.open("rb") as lines:
@@ -49,7 +66,20 @@ class MapParser:
             raise ParsingError(str(error)) from error
 
     def _parse_map(self, lines: Iterable[bytes]) -> Map:
-        """Parse all lines into a validated map."""
+        """Parse all lines into a validated map.
+
+        Args:
+            lines: Raw lines of the map file.
+
+        Returns:
+            The validated map.
+
+        Raises:
+            LineParsingError: If a line is invalid or a required field
+                is missing.
+            pydantic.ValidationError: If the parsed values fail
+                map-wide validation.
+        """
 
         builder = MapBuilder()
         last_line_number = 0
@@ -89,7 +119,19 @@ class MapParser:
         return builder.build()
 
     def _parse_line(self, raw_content: bytes) -> tuple[str, str] | None:
-        """Parse one physical line into a key and value."""
+        """Parse one physical line into a key and value.
+
+        Args:
+            raw_content: Raw bytes of one line.
+
+        Returns:
+            The stripped key and value, or None if the line is blank or
+            contains only a comment.
+
+        Raises:
+            ValueError: If the line is not valid UTF-8 or has no ``:``
+                separator.
+        """
 
         try:
             content = raw_content.decode("utf-8")
@@ -112,7 +154,17 @@ class MapParser:
         key: str,
         value: str,
     ) -> None:
-        """Parse one field and apply it to the map builder."""
+        """Parse one field and apply it to the map builder.
+
+        Args:
+            builder: Builder that accumulates the parsed values.
+            key: Field key.
+            value: Raw field value.
+
+        Raises:
+            ValueError: If the key is unknown or out of order, or its
+                value is invalid.
+        """
 
         self._validate_first_field(builder, key)
 
@@ -131,7 +183,16 @@ class MapParser:
         builder: MapBuilder,
         key: str,
     ) -> None:
-        """Ensure that the first non-comment line defines the drone count."""
+        """Ensure that the first non-comment line defines the drone count.
+
+        Args:
+            builder: Builder that accumulates the parsed values.
+            key: Key of the field being parsed.
+
+        Raises:
+            ValueError: If the drone count is not yet defined and
+                ``key`` is not ``nb_drones``.
+        """
 
         if builder.nb_drones is None and key != "nb_drones":
             raise ValueError(
@@ -139,7 +200,19 @@ class MapParser:
             )
 
     def _parse_positive_int(self, value: str, field: str) -> int:
-        """Parse a field value as an integer greater than zero."""
+        """Parse a field value as an integer greater than zero.
+
+        Args:
+            value: Raw text to convert.
+            field: Field name used in error messages.
+
+        Returns:
+            The parsed positive integer.
+
+        Raises:
+            ValueError: If the value is not an integer or is less than
+                one.
+        """
 
         try:
             number = int(value)
@@ -152,7 +225,19 @@ class MapParser:
         return number
 
     def _parse_zone(self, key: str, value: str) -> Zone:
-        """Parse one zone field, including its optional metadata."""
+        """Parse one zone field, including its optional metadata.
+
+        Args:
+            key: Field key that determines the zone role.
+            value: Raw field value in ``NAME X Y [METADATA]`` format.
+
+        Returns:
+            The parsed zone.
+
+        Raises:
+            ValueError: If the format, name, coordinates, metadata, or
+                zone type is invalid.
+        """
 
         data_str, metadata_str = self._split_metadata_suffix(value)
 
@@ -206,7 +291,18 @@ class MapParser:
         )
 
     def _parse_connection(self, value: str) -> Connection:
-        """Parse one connection field, including its optional capacity."""
+        """Parse one connection field, including its optional capacity.
+
+        Args:
+            value: Raw field value in ``NAME1-NAME2 [METADATA]`` format.
+
+        Returns:
+            The parsed connection.
+
+        Raises:
+            ValueError: If the endpoints, metadata, or capacity is
+                invalid.
+        """
 
         data_str, metadata_str = self._split_metadata_suffix(value)
 
@@ -242,7 +338,19 @@ class MapParser:
         )
 
     def _split_metadata_suffix(self, value: str) -> tuple[str, str | None]:
-        """Separate a field's main value from bracketed metadata."""
+        """Separate a field's main value from bracketed metadata.
+
+        Args:
+            value: Raw field value.
+
+        Returns:
+            A tuple of the main value and the metadata text without
+            brackets. The metadata is None if no brackets are present.
+
+        Raises:
+            ValueError: If the brackets are unpaired, repeated, or not
+                at the end of the value.
+        """
 
         if "[" not in value and "]" not in value:
             return value, None
@@ -262,7 +370,18 @@ class MapParser:
         return (data_str.strip(), metadata_with_bracket[:-1].strip())
 
     def _parse_metadata(self, metadata_str: str | None) -> dict[str, str]:
-        """Parse whitespace-separated KEY=VALUE metadata entries."""
+        """Parse whitespace-separated KEY=VALUE metadata entries.
+
+        Args:
+            metadata_str: Metadata text without brackets, or None.
+
+        Returns:
+            Metadata values keyed by their names.
+
+        Raises:
+            ValueError: If an entry is not in KEY=VALUE format or a key
+                is repeated.
+        """
 
         if metadata_str is None or not metadata_str:
             return {}

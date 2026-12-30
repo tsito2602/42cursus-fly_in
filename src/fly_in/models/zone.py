@@ -22,7 +22,18 @@ class ZoneType(Enum):
 
 
 class Zone(BaseModel):
-    """Represent a named location and its simulation constraints."""
+    """Represent a named location and its simulation constraints.
+
+    Attributes:
+        name: Unique, non-empty zone name.
+        x: Horizontal coordinate of the zone.
+        y: Vertical coordinate of the zone.
+        zone_role: Role of the zone in the network.
+        zone_type: Movement behavior applied when entering the zone.
+        color: Display color name, or None if no color is set.
+        capacity: Maximum number of drones in the zone per turn, or
+            None for unlimited capacity.
+    """
 
     name: str = Field(min_length=1)
     x: int

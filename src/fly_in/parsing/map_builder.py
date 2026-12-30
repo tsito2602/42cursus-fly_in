@@ -9,7 +9,17 @@ SINGLE_FIELDS = {"nb_drones", "start_hub", "end_hub"}
 
 @dataclass
 class MapBuilder:
-    """Accumulate parsed values and build a validated map."""
+    """Accumulate parsed values and build a validated map.
+
+    Attributes:
+        nb_drones: Parsed drone count, or None if not yet defined.
+        zones: Parsed zones keyed by their names.
+        connections: Parsed connections in definition order.
+        start: Name of the start zone, or None if not yet defined.
+        end: Name of the end zone, or None if not yet defined.
+        seen_fields: Single-occurrence fields that have been parsed.
+        seen_connections: Endpoint pairs of the added connections.
+    """
 
     nb_drones: int | None = None
     zones: dict[str, Zone] = field(default_factory=dict)
@@ -20,13 +30,29 @@ class MapBuilder:
     seen_connections: set[frozenset[str]] = field(default_factory=set)
 
     def set_nb_drones(self, value: int) -> None:
-        """Set the drone count after checking for a duplicate field."""
+        """Set the drone count after checking for a duplicate field.
+
+        Args:
+            value: Number of drones in the simulation.
+
+        Raises:
+            ValueError: If the drone count has already been set.
+        """
 
         self._mark_single_field("nb_drones")
         self.nb_drones = value
 
     def add_zone(self, key: str, zone: Zone) -> None:
-        """Add a zone and update the start or end reference if needed."""
+        """Add a zone and update the start or end reference if needed.
+
+        Args:
+            key: Field key, one of ``start_hub``, ``end_hub`` or ``hub``.
+            zone: Zone to add.
+
+        Raises:
+            ValueError: If a single-occurrence field is repeated or the
+                zone name is already used.
+        """
 
         self._mark_single_field(key)
 
@@ -41,7 +67,15 @@ class MapBuilder:
             self.end = zone.name
 
     def add_connection(self, connection: Connection) -> None:
-        """Add a connection after checking map-wide constraints."""
+        """Add a connection after checking map-wide constraints.
+
+        Args:
+            connection: Connection to add.
+
+        Raises:
+            ValueError: If an endpoint refers to an undefined zone or the
+                connection duplicates an existing one.
+        """
 
         endpoints = frozenset((connection.zone_a, connection.zone_b))
         unknown = endpoints - self.zones.keys()
@@ -63,7 +97,15 @@ class MapBuilder:
         self.connections.append(connection)
 
     def _mark_single_field(self, key: str) -> None:
-        """Reject a repeated field that may appear only once."""
+        """Reject a repeated field that may appear only once.
+
+        Args:
+            key: Field key being parsed.
+
+        Raises:
+            ValueError: If ``key`` may appear only once and has already
+                been seen.
+        """
 
         if key not in SINGLE_FIELDS:
             return
@@ -74,7 +116,15 @@ class MapBuilder:
         self.seen_fields.add(key)
 
     def build(self) -> Map:
-        """Build and validate a map from the accumulated values."""
+        """Build and validate a map from the accumulated values.
+
+        Returns:
+            The validated map.
+
+        Raises:
+            pydantic.ValidationError: If the accumulated values do not
+                form a valid map.
+        """
 
         parsed_data: dict[str, object] = {
             "zones": self.zones,

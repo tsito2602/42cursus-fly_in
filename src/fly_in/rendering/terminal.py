@@ -36,7 +36,14 @@ RESET = "\033[0m"
 
 
 def render_schedule(map: Map, schedule: RouteSchedule) -> None:
-    """Print all drone movements grouped by simulation turn."""
+    """Print all drone movements grouped by simulation turn.
+
+    Each output line lists the drones that moved during one turn.
+
+    Args:
+        map: Map that provides the zone colors.
+        schedule: Planned routes to render.
+    """
 
     lines: list[str] = []
 
@@ -71,7 +78,16 @@ def render_schedule(map: Map, schedule: RouteSchedule) -> None:
 
 
 def _colorize_zone(zone_name: str, map: Map) -> str:
-    """Return the zone name wrapped in ANSI codes for its map color."""
+    """Return the zone name wrapped in ANSI codes for its map color.
+
+    Args:
+        zone_name: Name of the zone to colorize.
+        map: Map that provides the zone color.
+
+    Returns:
+        The zone name with 24-bit ANSI color codes, or the plain name
+        if the zone has no supported color.
+    """
 
     color = map.zones[zone_name].color
 
