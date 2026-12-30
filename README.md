@@ -119,19 +119,19 @@ Plain shortest-path search only tracks *where* a drone is, which breaks when a z
 
 ```mermaid
 flowchart TD
-    START(["Start"]) --> PRE["1. Backward<br/>Dijkstra<br/>Build table h"]
-    PRE --> INIT["2. Next drone<br/>candidates =<br/>[(0, start)]"]
+    START(["Start"]) --> PRE["1. Backward<br/>Dijkstra<br/>min turns to<br/>goal per zone"]
+    PRE --> INIT["2. Next drone<br/>Begin at start<br/>on turn 0"]
 
     subgraph ASTAR["Space-Time A*"]
-        INIT --> EMPTY{"Empty?"}
-        EMPTY -->|"No"| PICK["Read table h<br/>Pick min t+h<br/>(tie:priority)"]
+        INIT --> EMPTY{"No options?"}
+        EMPTY -->|"No"| PICK["Pick candidate<br/>with lowest<br/>estimated end"]
         PICK --> GOAL{"At end?"}
-        GOAL -->|"No"| EXPAND["Check schedule<br/>Expand moves<br/>& 1-turn wait"]
+        GOAL -->|"No"| EXPAND["Check schedule<br/>Add free moves<br/>and waiting"]
         EXPAND --> EMPTY
     end
 
     EMPTY -->|"Yes"| NG(["No valid route"])
-    GOAL -->|"Yes"| SAVE["3. Rebuild<br/>(+Transit)<br/>Reserve +1"]
+    GOAL -->|"Yes"| SAVE["3. Build route<br/>(+Transit)<br/>Save to table"]
     SAVE --> DONE{"All done?"}
     DONE -->|"No"| INIT
     DONE -->|"Yes"| OK(["Schedule done"])
@@ -298,19 +298,19 @@ D2-goal
 
 ```mermaid
 flowchart TD
-    START(["開始"]) --> PRE["① 逆向き探索<br/>各駅からendの<br/>距離表hを作成"]
-    PRE --> INIT["② 次の機体<br/>候補 =<br/>[(0, start)]"]
+    START(["開始"]) --> PRE["① 逆向き探索<br/>ゴールまでの<br/>最短表を作成"]
+    PRE --> INIT["② 次の機体<br/>startの0ターン<br/>から探索開始"]
 
     subgraph ASTAR["Space-Time A*"]
         INIT --> EMPTY{"候補が空?"}
-        EMPTY -->|"いいえ"| PICK["距離表hを参照<br/>f = t+h 最小<br/>(t, zone)取得"]
+        EMPTY -->|"いいえ"| PICK["合計見込みが<br/>最小の候補を<br/>取り出す"]
         PICK --> GOAL{"endに到着?"}
-        GOAL -->|"いいえ"| EXPAND["予約表を確認<br/>移動・待機を<br/>空き枠のみ展開"]
+        GOAL -->|"いいえ"| EXPAND["予約表を確認<br/>空きの移動と<br/>待機を追加"]
         EXPAND --> EMPTY
     end
 
     EMPTY -->|"はい"| NG(["経路なし"])
-    GOAL -->|"はい"| SAVE["③ 経路を復元<br/>(Transit挿入)<br/>予約表に +1"]
+    GOAL -->|"はい"| SAVE["③ 経路を復元<br/>(Transit挿入)<br/>予約表に記録"]
     SAVE --> DONE{"全機完了?"}
     DONE -->|"いいえ"| INIT
     DONE -->|"はい"| OK(["全経路完成"])
