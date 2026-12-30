@@ -138,11 +138,9 @@ flowchart TD
 ```
 
 1. **Time in the search state:** Each node is `(turn, zone_name)` (`_SearchState`). Waiting in place is modeled as a normal 1-turn transition to `(turn + 1, same_zone)`, so the search naturally compares waiting against taking a detour.
-2. **Precomputed heuristic:** Before planning any drone, a single backward weighted search from `end` computes `min_turns_to_goal[zone]` (reused across all drones). Candidates are ordered by `f = turn + min_turns_to_goal[zone]`, breaking ties in favor of `priority` zones.
+2. **Precomputed heuristic (`f = g + h`):** Before planning any drone, a single backward weighted search from `end` computes `min_turns_to_goal[zone]` (reused across all drones). Each candidate is scored by `f = turn + min_turns_to_goal[zone]` (`g`: turns elapsed so far, `h`: estimated turns remaining), picking the lowest `f` first and breaking ties in favor of `priority` zones.
 3. **Cooperative reservations (`RouteSchedule`):** Drones are planned sequentially by ID. Each confirmed route reserves `(turn, zone)` and `(turn, sorted(zone_a, zone_b))` slots—sorting endpoints ensures bidirectional traffic shares one link capacity.
 4. **2-turn `restricted` moves:** Entering a `restricted` zone inserts a `Transit(origin, destination)` step between turns. The connection is reserved on the departure turn and freed on the arrival turn, allowing the next drone to begin crossing immediately while keeping the mid-flight drone off both zones.
-
-> **Trade-off:** Sequential planning avoids the exponential state space of joint multi-agent search and solves every provided map within target, though it does not guarantee a globally optimal schedule on every possible graph.
 
 ## Visualizer
 
@@ -317,11 +315,9 @@ flowchart TD
 ```
 
 1. **探索状態に時間を入れる**：ノードを `(turn, zone_name)` とし、「その場で 1 ターン待つ」も移動と同じ選択肢として比べる。
-2. **ゴールまでの距離表を最初に 1 回だけ計算**：全機の計画前にゴールから逆向きの重み付き探索を行い、見積もり表を全機で使い回す。見積もりが同点のときだけ `priority` ゾーンを優先する。
+2. **ゴールまでの距離表と評価値（`f = g + h`）**：全機の計画前にゴールから逆向きの重み付き探索を 1 回だけ行い、各ゾーンからの最短残りターン `min_turns_to_goal[zone]` を全機で使い回す。探索では **`f = 経過ターン (g) + ゴールまでの残り見積もり (h)`** が最小の候補から取り出し、同点のときだけ `priority` ゾーンを優先する。
 3. **1 機ずつの予約台帳（`RouteSchedule`）**：ドローンを ID 順に 1 機ずつ計画し、確定した `(turn, zone)` と `(turn, sorted(zone_a, zone_b))` を予約する。両端をソートすることで双方向リンクの定員を共有する。
 4. **`restricted` の 2 ターン移動**：経路復元時に `Transit(origin, destination)` を 1 ターン挟む。リンクは出発ターンに予約し、到着ターンに解放されるため、途中の駅定員を消費せずに次機が到着ターンから渡り始められる。
-
-> **トレードオフ**：全機同時探索の計算量爆発を避けるために逐次計画を採用している。提供マップはすべて最適ターンを達成しているが、あらゆるグラフで全体最適を保証する方式ではない。
 
 ### ビジュアライザ（GUI）
 
