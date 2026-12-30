@@ -58,7 +58,7 @@ uv run fly-in maps/hard/01_maze_nightmare.txt --gui
 
 | Command | Purpose |
 | --- | --- |
-| `make test` | Run the pytest suite (285 tests) |
+| `make test` | Run the pytest suite (289 tests) |
 | `make lint` | Run `flake8` and `mypy` |
 | `make lint-strict` | Run `flake8` and `mypy --strict` |
 | `make debug` | Run under Python's `pdb` debugger |
@@ -144,7 +144,7 @@ flowchart TD
 
 ## Visualizer
 
-Because the terminal output format is strictly fixed by the subject, `--gui` launches a **Flet** visualizer replaying the exact same schedule. While text output shows *what* happened, the GUI makes it immediately obvious *why*—revealing parallel route splits, bottlenecks, waiting turns, and `Transit` states.
+Fly-in provides visual feedback in both the terminal and an optional **Flet** GUI (`--gui`). Terminal output colors each destination zone name (including both endpoints of a `Transit` link and per-character `rainbow` gradients) using ANSI 24-bit RGB codes while keeping the exact turn-by-turn format required by the subject. Launching `--gui` replays the same schedule graphically—revealing parallel route splits, bottlenecks, waiting turns, and `Transit` states at a glance.
 
 - **Faithful geometry:** Zones keep their map coordinates with preserved aspect ratio and adapt smoothly to window resizing.
 - **Readable layout:** 2–6 drones on the same zone arrange in a regular polygon; 7+ collapse into a numbered crowd badge so crowded hubs stay clean. Hover tooltips show full zone, connection, and drone details without cluttering the map with labels.
@@ -198,7 +198,7 @@ src/fly_in/
     └── gui/                # Flet visualizer (timeline, layout, board)
 ```
 
-Verified with **285 pytest tests**, `flake8`, and `mypy --strict`.
+Verified with **289 pytest tests**, `flake8`, and `mypy --strict`.
 
 ## Resources
 
@@ -218,7 +218,7 @@ Verified with **285 pytest tests**, `flake8`, and `mypy --strict`.
 | `tests/` | Generating test cases from edge cases |
 | `Makefile`, docstrings, `README.md` | Drafting and refining documentation |
 
-All output was verified against the subject using the 285-test suite, `flake8`, `mypy --strict`, and all provided maps. The author takes full responsibility for understanding, explaining, and maintaining every line of submitted code.
+All output was verified against the subject using the 289-test suite, `flake8`, `mypy --strict`, and all provided maps. The author takes full responsibility for understanding, explaining, and maintaining every line of submitted code.
 
 ---
 
@@ -254,7 +254,7 @@ uv run fly-in maps/hard/01_maze_nightmare.txt --gui
 
 | コマンド | 内容 |
 | --- | --- |
-| `make test` | pytest を実行（全 285 件） |
+| `make test` | pytest を実行（全 289 件） |
 | `make lint` | `flake8` と `mypy` を実行 |
 | `make lint-strict` | `flake8` と `mypy --strict` を実行 |
 | `make debug` | `pdb` デバッガ付きで実行 |
@@ -338,9 +338,10 @@ flowchart TD
 3. **1 機ずつの予約台帳（`RouteSchedule`）**：ドローンを ID 順に 1 機ずつ計画し、確定した `(turn, zone)` と `(turn, sorted(zone_a, zone_b))` を予約する。両端をソートすることで双方向リンクの定員を共有する。
 4. **`restricted` の 2 ターン移動**：経路復元時に `Transit(origin, destination)` を 1 ターン挟む。リンクは出発ターンに予約し、到着ターンに解放されるため、途中の駅定員を消費せずに次機が到着ターンから渡り始められる。
 
-### ビジュアライザ（GUI）
+### 視覚表現（ターミナルカラー / GUI）
 
-- **見やすさの工夫**：マップ座標の縦横比を保ったままリサイズ対応。同じゾーンに 2〜6 機いるときは正多角形に並べ、7 機以上は人数バッジにまとめて重なりを防ぐ。ゾーン名などはホバー時のツールチップで確認できる。
+- **ターミナルカラー出力**：各ゾーンの `color=` メタデータを ANSI 24bit カラーで標準出力に反映する（`Transit` 中は両端のゾーンをそれぞれの色で着色、`rainbow` は 1 文字ずつ虹色で表示）。
+- **GUI の見やすさの工夫**：マップ座標の縦横比を保ったままリサイズ対応。同じゾーンに 2〜6 機いるときは正多角形に並べ、7 機以上は人数バッジにまとめて重なりを防ぐ。ゾーン名などはホバー時のツールチップで確認できる。
 - **Flet を選んだ理由**：`ft.Animation` による滑らかな補間アニメーションやスライダー・リサイズ対応が標準で揃っており、`tkinter` のような自前の再描画ループが不要なため。
 
 | 操作 | 動作 |
@@ -370,7 +371,7 @@ Challenger マップ（25 機）を含む提供マップ全 10 件すべてで�
 
 ### テスト・AI の利用
 
-- **品質検証**：`pytest` 全 285 件、`flake8`、`mypy --strict` をすべて通過。
+- **品質検証**：`pytest` 全 289 件、`flake8`、`mypy --strict` をすべて通過。
 - **AI の利用**：課題要件の整理、アルゴリズムやエッジケースの議論、GUI のリファクタリング確認、テストケース案・ドキュメント作成の補助に利用した。生成物はすべてテスト・lint・提供マップで検証しており、提出コードの理解・説明・保守の責任は作者にある。
 
 </details>
